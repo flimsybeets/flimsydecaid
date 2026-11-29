@@ -133,7 +133,8 @@
       </ol>
     {/if}
     <div class="graph glass thick">
-      <ShotChart samples={app.shot} {yieldTarget} />
+      <!-- Touch to read values once the shot is over (off while pouring: no per-frame cost). -->
+      <ShotChart samples={app.shot} {yieldTarget} scrub={!app.shotActive && !preparing} />
     </div>
     </div>
   </div>
