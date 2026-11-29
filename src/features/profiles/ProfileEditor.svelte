@@ -57,6 +57,8 @@
     commit({ ...snap(), steps, target_volume_count_start: remapCountStart(draft.target_volume_count_start ?? 0, steps.length) }, field);
   };
 
+  /** A new step at `at` (before or after the selected one), copying its temperature, and select it. */
+  function addAt(at: number) { setSteps(insertStep(snap().steps, at, newStep(step)), at); }
   function undo() { const v = history.undo(); if (v) { draft = v; selected = Math.min(selected, v.steps.length - 1); historyTick++; } }
   function redo() { const v = history.redo(); if (v) { draft = v; selected = Math.min(selected, v.steps.length - 1); historyTick++; } }
 
@@ -177,16 +179,16 @@
   </div>
 
   <div class="strip" role="listbox" aria-label="Steps">
+    <!-- The selected step gets a small + on each side: a new step before or after it. -->
     {#each draft.steps as s, i (i)}
+      {#if i === selected}<button class="ins glass" aria-label="Add a step before step {i + 1}" onclick={() => addAt(i)}>+</button>{/if}
       <button class="card glass" class:solid={i === selected} role="option" aria-selected={i === selected} onclick={() => (selected = i)}>
         <span class="row1"><b>{i + 1}</b><span class="nm">{s.name || 'step'}</span></span>
         <span class="row2"><i style="background: {s.pump === 'pressure' ? 'var(--g-pressure)' : 'var(--g-flow)'}"></i>{stepTarget(s).toFixed(1)} {unitOf(s)}{s.transition === 'smooth' ? ' ↗' : ''}</span>
         <span class="row3">{s.seconds} s · {s.temperature}°{#if s.exit && s.exit.value > 0}{` · ${exitText(s.exit)}`}{/if}</span>
       </button>
+      {#if i === selected}<button class="ins glass" aria-label="Add a step after step {i + 1}" onclick={() => addAt(i + 1)}>+</button>{/if}
     {/each}
-    <button class="card add glass" onclick={() => setSteps(insertStep(snap().steps, selected + 1, newStep(step)), selected + 1)}>
-      <span class="plus">+</span><span>Add step</span>
-    </button>
   </div>
 
   <div class="lower">
@@ -384,8 +386,13 @@
   .row2 { display: flex; align-items: center; gap: 5px; font-size: var(--t-sm); font-weight: 600; color: var(--paper-dim); }
   .row2 i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
   .row3 { font-size: var(--t-xs); color: var(--paper-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card.add { width: 90px; place-items: center; align-content: center; color: var(--paper-dim); }
-  .plus { font-size: var(--t-lg); line-height: 1; }
+  /* Little round + either side of the selected step. */
+  .ins {
+    flex: none; align-self: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    font-size: var(--t-lg); font-weight: 600; line-height: 1;
+    color: var(--go);
+  }
 
   .lower { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 30%); gap: 10px; align-items: start; }
   .pane { border-radius: 22px; }
