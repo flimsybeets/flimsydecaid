@@ -9,7 +9,7 @@
   // Temperatures get their own panel and their own °C axis so a 1° swing
   // is visible instead of being flattened against a 0–12 bar scale.
 
-  // `scrub` (History only) lets a finger or pointer read values off a saved
+  // `scrub` (History, and the shot view once the shot is over) lets a finger or pointer read values off a saved
   // shot. Off, no handlers are attached and none of that code runs.
   let { samples, yieldTarget = null, scrub = false }: { samples: ShotSample[]; yieldTarget?: number | null; scrub?: boolean } = $props();
 
