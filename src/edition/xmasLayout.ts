@@ -2,7 +2,7 @@
 // strings of lights sag across the screen (back row small and high, front
 // row big and low, like strings at different depths). Bulbs sit at even
 // distances along each wire, hang under gravity with a little of the wire's
-// slope and a small random twist, and each gets its own glow flicker and
+// slope and a small random twist, and each gets its own twinkle (pattern, speed, phase) and
 // glint timing. Pure and deterministic (same screen size, same picture).
 
 export interface XmasRow {
@@ -33,8 +33,10 @@ export interface Bulb {
   scale: number;
   colour: string;
   /** Seconds. */
-  glowDur: number;
-  glowDelay: number;
+  /** Which twinkle pattern (0 slow swell, 1 quick dip, 2 double blink). */
+  twinkle: number;
+  twDur: number;
+  twDelay: number;
   glintDur: number;
   glintDelay: number;
 }
@@ -90,8 +92,9 @@ export function layoutStrings(w: number, h: number, colours: readonly string[], 
         rot: slope * 0.35 + (hash(k) - 0.5) * 18,
         scale: scale * (0.96 + hash(k + 7) * 0.08),
         colour: colours[(row.colourStart + j) % colours.length]!,
-        glowDur: 2.6 + hash(k + 13) * 3.4,
-        glowDelay: -hash(k + 17) * 6,
+        twinkle: Math.floor(hash(k + 11) * 3) % 3,
+        twDur: 2.4 + hash(k + 13) * 4.6,
+        twDelay: -hash(k + 17) * 8,
         glintDur: 5 + hash(k + 23) * 8,
         glintDelay: -hash(k + 29) * 13,
       });
