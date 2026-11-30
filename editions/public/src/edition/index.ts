@@ -12,8 +12,8 @@ export interface Edition {
   name: string;
   /** The skin id in public/skin-manifest.json (install folder; used to look up the installed version). */
   skinId: string;
-  /** Extra screensaver art shown instead of the clock, with its Settings toggle (theme.halloween); none = no toggle. */
-  screensaverExtra?: { label: string; note: string; load: () => Promise<{ default: Component }> };
+  /** Screensaver art that can replace the clock, picked in Settings → Look (theme.art = id); none = no choice shown. */
+  screensaverExtras?: { id: string; label: string; note: string; load: () => Promise<{ default: Component }> }[];
   guide: {
     /** Ready-made Guide me workflows; the first is what a guide starts as. */
     presets: WorkflowPreset[];

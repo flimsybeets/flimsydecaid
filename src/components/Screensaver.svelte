@@ -20,11 +20,14 @@
 
   // Extra screensaver art from this edition (if it has any), loaded only
   // when it's switched on in Settings.
+  const extra = $derived(EDITION.screensaverExtras?.find((e) => e.id === app.screensaverArt) ?? null);
   let Extra = $state<Component | null>(null);
   $effect(() => {
-    if (!app.screensaverArt || Extra || !EDITION.screensaverExtra) return;
+    const e = extra;
+    Extra = null;
+    if (!e) return;
     let live = true;
-    void EDITION.screensaverExtra.load().then((m) => { if (live) Extra = m.default; });
+    void e.load().then((m) => { if (live) Extra = m.default; });
     return () => (live = false);
   });
 
@@ -46,7 +49,7 @@
 
 <button class="saver" out:fade|global={{ duration: 250 }} onclick={onDismiss} aria-label={preview ? 'Close preview' : 'Wake the machine'}>
   {#if image}<img src={image} alt="" decoding="async" />{/if}
-  {#if app.screensaverArt && EDITION.screensaverExtra}
+  {#if extra}
     {#if Extra}<Extra />{/if}
   {:else if app.screensaverClock}
     <span class="clock" aria-hidden="true">{time}</span>
