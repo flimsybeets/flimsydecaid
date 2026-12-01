@@ -1,7 +1,7 @@
 {
   "name": "flimsydecaid",
   "private": true,
-  "version": "0.2.71",
+  "version": "0.2.72",
   "type": "module",
   "description": "A category-first Decaid skin for the Decent DE1",
   "license": "AGPL-3.0-or-later",
@@ -16,6 +16,7 @@
     "install:tablet": "node scripts/install-to-tablet.mjs",
     "art:guide": "node scripts/guide-art/build.cjs",
     "art:ghost": "node scripts/ghost-art/build.cjs",
+    "art:xmas": "node scripts/xmas-art/build.cjs",
     "art:generic": "node scripts/generic-art/build.cjs"
   },
   "devDependencies": {

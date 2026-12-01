@@ -23,9 +23,10 @@ if (!target || !existsSync(target)) {
 
 /** Personal only: never copied. editions/public/ supplies the public versions where one is needed. */
 const PERSONAL = [
-  'src/edition/',          // personal edition: Halloween ghosts, FlimsyBeets workflow and its illustrations
+  'src/edition/',          // personal edition: Halloween ghosts, Christmas lights, FlimsyBeets workflow and its illustrations
   'test/edition/',
   'scripts/ghost-art/',
+  'scripts/xmas-art/',     // Christmas lights sprites
   'scripts/guide-art/',    // generator for the personal illustrations
   'editions/',
   'scripts/export-public.mjs',
@@ -78,7 +79,7 @@ if (lock.packages?.['']) { lock.packages[''].name = over.name; lock.packages['']
 writeFileSync(join(target, 'package-lock.json'), JSON.stringify(lock, null, 2) + '\n');
 
 // Nothing personal should be left in shared code.
-const LEAKS = /Halloween|ghostFrames|ghostPath|FlimsyBeets|IKAPE|Bookoo|Weber|Timemore|Grindenstein|guideScenes/;
+const LEAKS = /Halloween|ghostFrames|ghostPath|xmasSprites|xmasLayout|ChristmasLights|FlimsyBeets|IKAPE|Bookoo|Weber|Timemore|Grindenstein|guideScenes/;
 const leaks = files
   .filter((f) => /\.(ts|svelte|css|js|mjs|cjs|html)$/.test(f))
   .filter((f) => LEAKS.test(readFileSync(join(root, f), 'utf8')));

@@ -135,8 +135,8 @@ class AppState {
   water = $state.raw<WaterLevels | null>(null);
   waterStatus = $derived(waterState(this.water, this.machine.state?.state === 'needsWater'));
 
-  /** Theme option: the edition's screensaver art instead of the clock (EDITION.screensaverExtra; stored as theme.halloween). */
-  screensaverArt = $state(false);
+  /** Theme option: which of the edition's screensaver art replaces the clock (EDITION.screensaverExtras id; theme.art), or null. */
+  screensaverArt = $state<string | null>(null);
   /** Show the big clock on the screensaver (Settings → Screensaver). */
   screensaverClock = $state(true);
   /** Graph on each profile tile on Home (theme.tilePreview). */
@@ -742,7 +742,7 @@ class AppState {
     this.screensaverImage = typeof url === 'string' && url.startsWith('data:image/') ? url : null;
     this.screensaverDim = parseDim(await gateway.storeGet(SCREENSAVER_DIM_KEY).catch(() => null));
     const theme = parseTheme(await gateway.storeGet(THEME_KEY).catch(() => null));
-    this.screensaverArt = theme.halloween;
+    this.screensaverArt = theme.art;
     this.screensaverClock = theme.clock;
     this.tilePreview = theme.tilePreview;
     this.bgTone = theme.bgTone;
@@ -755,8 +755,8 @@ class AppState {
     await this.saveTheme();
   }
 
-  async setScreensaverArt(on: boolean): Promise<void> {
-    this.screensaverArt = on;
+  async setScreensaverArt(id: string | null): Promise<void> {
+    this.screensaverArt = id;
     await this.saveTheme();
   }
 
@@ -804,7 +804,7 @@ class AppState {
   }
 
   private saveTheme(): Promise<void> {
-    return gateway.storeSet(THEME_KEY, { halloween: this.screensaverArt, clock: this.screensaverClock, tilePreview: this.tilePreview, bgTone: this.bgTone, panelTint: this.panelTint, noGhc: this.imitateNoGhc }).catch(() => {});
+    return gateway.storeSet(THEME_KEY, { art: this.screensaverArt, halloween: this.screensaverArt === 'halloween', clock: this.screensaverClock, tilePreview: this.tilePreview, bgTone: this.bgTone, panelTint: this.panelTint, noGhc: this.imitateNoGhc }).catch(() => {});
   }
 
   private dimSaveTimer: ReturnType<typeof setTimeout> | null = null;

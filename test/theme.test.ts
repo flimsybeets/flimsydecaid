@@ -3,13 +3,21 @@ import { parseTheme } from '../src/lib/theme';
 
 describe('parseTheme', () => {
   it('treats a missing key as off', () => {
-    expect(parseTheme(null)).toEqual({ halloween: false, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme(undefined)).toEqual({ halloween: false, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme(null)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme(undefined)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
   });
-  it('reads halloween only when exactly true', () => {
-    expect(parseTheme({ halloween: true })).toEqual({ halloween: true, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme({ halloween: 'yes' })).toEqual({ halloween: false, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme({})).toEqual({ halloween: false, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+  it('reads the old halloween flag only when exactly true', () => {
+    expect(parseTheme({ halloween: true })).toEqual({ art: 'halloween', clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme({ halloween: 'yes' })).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme({})).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+  });
+  it('reads the art id, falling back to the old halloween flag', () => {
+    expect(parseTheme({ art: 'christmas' }).art).toBe('christmas');
+    expect(parseTheme({ art: 'christmas', halloween: true }).art).toBe('christmas');
+    expect(parseTheme({ art: null, halloween: true }).art).toBe(null);
+    expect(parseTheme({ halloween: true }).art).toBe('halloween');
+    expect(parseTheme({ art: 'Not ok!' }).art).toBe(null);
+    expect(parseTheme({ art: 7 }).art).toBe(null);
   });
   it('keeps the clock on unless it was turned off', () => {
     expect(parseTheme({ clock: false }).clock).toBe(false);
@@ -22,7 +30,7 @@ describe('parseTheme', () => {
     expect(parseTheme({ panelTint: 'pink' }).panelTint).toBe('dark');
   });
   it('ignores non-objects', () => {
-    expect(parseTheme(true)).toEqual({ halloween: false, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme([true])).toEqual({ halloween: false, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme(true)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme([true])).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
   });
 });

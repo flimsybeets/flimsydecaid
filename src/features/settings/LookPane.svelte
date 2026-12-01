@@ -2,7 +2,7 @@
   import { app } from '../../state/app.svelte';
   import { toneLabel } from '../../lib/background';
   import Segmented from '../../components/Segmented.svelte';
-  import Switch from './Switch.svelte';
+  import Choice from './Choice.svelte';
   import { EDITION } from '../../edition';
   import type { PanelTint } from '../../lib/theme';
   import type { TilePreview } from '../../lib/miniGraph';
@@ -75,11 +75,14 @@
   </div>
 </section>
 
-{#if EDITION.screensaverExtra}
+{#if EDITION.screensaverExtras?.length}
+  {@const extras = EDITION.screensaverExtras}
   <section class="card glass frost">
     <h2>Extras</h2>
-    <Switch label={EDITION.screensaverExtra.label} on={app.screensaverArt} onchange={(v) => app.setScreensaverArt(v)}
-      note={EDITION.screensaverExtra.note + (app.screensaverImage ? '' : ' Choose a screensaver image first.')} />
+    <Choice label="Screensaver art" value={app.screensaverArt ?? 'none'}
+      options={[{ value: 'none', label: 'None' }, ...extras.map((e) => ({ value: e.id, label: e.label }))]}
+      notes={{ none: 'The screensaver shows the clock (if it’s on).' + (app.screensaverImage ? '' : ' Choose a screensaver image first.'), ...Object.fromEntries(extras.map((e) => [e.id, e.note + (app.screensaverImage ? '' : ' Choose a screensaver image first.')])) }}
+      onchange={(v) => app.setScreensaverArt(v === 'none' ? null : v)} />
     <button class="button glass" disabled={!app.screensaverImage} onclick={() => (app.screensaverPreview = true)}>Preview</button>
   </section>
 {/if}

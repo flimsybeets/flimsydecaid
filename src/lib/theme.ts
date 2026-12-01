@@ -14,8 +14,8 @@ export function parsePanelTint(raw: unknown): PanelTint {
 }
 
 export interface ThemeOptions {
-  /** The edition's screensaver art instead of the clock (stored as "halloween", the first such art). */
-  halloween: boolean;
+  /** Which of the edition's screensaver art replaces the clock (EDITION.screensaverExtras id), or null. */
+  art: string | null;
   /** The big clock on the screensaver (on unless turned off). */
   clock: boolean;
   /** Little graph on each profile tile on Home: none, the planned shape, or the last shot. */
@@ -28,11 +28,21 @@ export interface ThemeOptions {
   noGhc: boolean;
 }
 
-export const DEFAULT_THEME: ThemeOptions = { halloween: false, clock: true, tilePreview: 'shot', bgTone: DEFAULT_TONE, panelTint: 'dark', noGhc: false };
+export const DEFAULT_THEME: ThemeOptions = { art: null, clock: true, tilePreview: 'shot', bgTone: DEFAULT_TONE, panelTint: 'dark', noGhc: false };
+
+/**
+ * The screensaver art: `art` is an id, or null for none; older versions only
+ * stored `halloween: true` for the first (and then only) one.
+ */
+function parseArt(art: unknown, legacy: unknown): string | null {
+  if (typeof art === 'string' && /^[a-z0-9-]{1,32}$/.test(art)) return art;
+  if (art === null) return null;
+  return legacy === true ? 'halloween' : null;
+}
 
 /** A stored value → options; a missing or odd value means the defaults (edition screensaver art off, clock on). */
 export function parseTheme(raw: unknown): ThemeOptions {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { ...DEFAULT_THEME };
-  const r = raw as { halloween?: unknown; clock?: unknown; tilePreview?: unknown; bgTone?: unknown; panelTint?: unknown; noGhc?: unknown };
-  return { halloween: r.halloween === true, clock: r.clock !== false, tilePreview: parseTilePreview(r.tilePreview), bgTone: parseTone(r.bgTone), panelTint: parsePanelTint(r.panelTint), noGhc: r.noGhc === true };
+  const r = raw as { art?: unknown; halloween?: unknown; clock?: unknown; tilePreview?: unknown; bgTone?: unknown; panelTint?: unknown; noGhc?: unknown };
+  return { art: parseArt(r.art, r.halloween), clock: r.clock !== false, tilePreview: parseTilePreview(r.tilePreview), bgTone: parseTone(r.bgTone), panelTint: parsePanelTint(r.panelTint), noGhc: r.noGhc === true };
 }
