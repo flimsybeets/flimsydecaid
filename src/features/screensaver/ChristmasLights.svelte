@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { layoutStrings, type XmasString } from './xmasLayout';
+  import { layoutStrings, type XmasString } from '../../lib/xmasLayout';
 
-  // Personal edition: the Christmas screensaver (Settings → Look → Screensaver
+  // Seasonal screensaver art: the Christmas lights (Settings → Look → Screensaver
   // art). Three strings of C9 bulbs sag across the photo. The bulbs are
   // pre-rendered photographic sprites (xmasSprites, a lazy chunk from
   // scripts/xmas-art); here they are only placed, once per screen size. The

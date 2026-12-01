@@ -1,4 +1,4 @@
-// Generates src/edition/xmasSprites.ts: the Christmas screensaver's bulbs,
+// Generates src/features/screensaver/xmasSprites.ts: the Christmas screensaver's bulbs,
 // pre-rendered once as photographic sprites (C9 faceted glass, filament,
 // bloom, specular streaks, ribbed socket with the bulb's light spilling on
 // it). SVG filters are fine here because they run at build time only; the
@@ -147,7 +147,7 @@ export const BULB_COLOURS = ${JSON.stringify(Object.fromEntries(COLOURS.map(([n,
 export const BULBS: Record<string, string> = ${JSON.stringify(bulbs, null, 1)};
 export const GLINT = ${JSON.stringify(glint)};
 `;
-  const file = path.join(__dirname, '../../src/edition/xmasSprites.ts');
+  const file = path.join(__dirname, '../../src/features/screensaver/xmasSprites.ts');
   fs.writeFileSync(file, out);
   console.log(`wrote ${path.relative(process.cwd(), file)} (${(out.length / 1024).toFixed(0)} kB)`);
 }

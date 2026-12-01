@@ -1,4 +1,4 @@
-// Personal edition: where the Christmas screensaver's bulbs hang. Three
+// Seasonal screensaver art: where the Christmas screensaver's bulbs hang. Three
 // strings of lights sag across the screen (back row small and high, front
 // row big and low, like strings at different depths). Bulbs sit at even
 // distances along each wire, hang under gravity with a little of the wire's

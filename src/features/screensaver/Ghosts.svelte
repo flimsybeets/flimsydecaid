@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { GHOSTS, ghostPose } from './ghostPath';
+  import { GHOSTS, ghostPose } from '../../lib/ghostPath';
 
-  // Personal edition: the Halloween screensaver's ghosts (Settings → Theme
-  // options). A low-poly 3D ghost pre-rendered at 24 yaw angles (ghostFrames,
+  // Seasonal screensaver art: the Halloween ghosts (Settings → Look → Screensaver art
+  // ). A low-poly 3D ghost pre-rendered at 24 yaw angles (ghostFrames,
   // a lazy chunk). One rAF loop moves every ghost with a transform and opacity
   // at about 30 updates a second, and swaps which frame its <use> shows when
-  // the heading changes; the paths, heading and turns are in ./ghostPath.
+  // the heading changes; the paths, heading and turns are in lib/ghostPath.
 
   let defs = $state('');
   let frames = $state(24);
