@@ -4,9 +4,9 @@
 // shared byte for byte. The public repo has its own copy of this folder
 // (editions/public/src/edition in the personal repo).
 
-import type { Component } from 'svelte';
 import type { SceneSet } from '../features/guide/scenes';
 import { PRESETS, type WorkflowPreset } from '../lib/workflowPresets';
+import { SEASONAL_ART, type ScreensaverArt } from '../features/screensaver/seasonalArt';
 import { FLIMSY_BEETS } from './presets';
 
 export interface Edition {
@@ -16,7 +16,7 @@ export interface Edition {
   /** The skin id in public/skin-manifest.json (install folder; used to look up the installed version). */
   skinId: string;
   /** Screensaver art that can replace the clock, picked in Settings → Look (theme.art = id); none = no choice shown. */
-  screensaverExtras?: { id: string; label: string; note: string; load: () => Promise<{ default: Component }> }[];
+  screensaverExtras?: ScreensaverArt[];
   guide: {
     /** Ready-made Guide me workflows; the first is what a guide starts as. */
     presets: WorkflowPreset[];
@@ -29,10 +29,7 @@ export const EDITION: Edition = {
   id: 'personal',
   name: 'FlimsyDecaid',
   skinId: 'flimsydecaid',
-  screensaverExtras: [
-    { id: 'halloween', label: 'Halloween', note: 'Ghosts drift over your screensaver photo instead of the clock.', load: () => import('./Ghosts.svelte') },
-    { id: 'christmas', label: 'Christmas', note: 'Three strings of glowing Christmas lights hang across your screensaver photo instead of the clock.', load: () => import('./ChristmasLights.svelte') },
-  ],
+  screensaverExtras: SEASONAL_ART,
   guide: {
     presets: [FLIMSY_BEETS, ...PRESETS],
     scenes: () => import('./scenes').then((m) => m.personalScenes()),

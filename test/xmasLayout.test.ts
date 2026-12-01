@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutStrings, ROWS } from '../../src/edition/xmasLayout';
+import { layoutStrings, ROWS } from '../src/lib/xmasLayout';
 
 const COLOURS = ['red', 'green', 'blue', 'amber', 'yellow'];
 
