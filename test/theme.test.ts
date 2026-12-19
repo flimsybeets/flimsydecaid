@@ -3,13 +3,13 @@ import { parseTheme } from '../src/lib/theme';
 
 describe('parseTheme', () => {
   it('treats a missing key as off', () => {
-    expect(parseTheme(null)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme(undefined)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme(null)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false, waterUnit: 'mm' });
+    expect(parseTheme(undefined)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false, waterUnit: 'mm' });
   });
   it('reads the old halloween flag only when exactly true', () => {
-    expect(parseTheme({ halloween: true })).toEqual({ art: 'halloween', clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme({ halloween: 'yes' })).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme({})).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme({ halloween: true })).toEqual({ art: 'halloween', clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false, waterUnit: 'mm' });
+    expect(parseTheme({ halloween: 'yes' })).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false, waterUnit: 'mm' });
+    expect(parseTheme({})).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false, waterUnit: 'mm' });
   });
   it('reads the art id, falling back to the old halloween flag', () => {
     expect(parseTheme({ art: 'christmas' }).art).toBe('christmas');
@@ -30,7 +30,7 @@ describe('parseTheme', () => {
     expect(parseTheme({ panelTint: 'pink' }).panelTint).toBe('dark');
   });
   it('ignores non-objects', () => {
-    expect(parseTheme(true)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
-    expect(parseTheme([true])).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false });
+    expect(parseTheme(true)).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false, waterUnit: 'mm' });
+    expect(parseTheme([true])).toEqual({ art: null, clock: true, tilePreview: 'shot', bgTone: -45, panelTint: 'dark', noGhc: false, waterUnit: 'mm' });
   });
 });

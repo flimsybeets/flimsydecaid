@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampRefill, parseRefillLevel, REFILL_MAX_MM, refillToRestore, waterFill, waterState } from '../src/lib/water';
+import { clampRefill, parseRefillLevel, parseWaterUnit, REFILL_MAX_MM, refillFromMl, refillToRestore, tankMl, tankMm, waterFill, waterState, waterText } from '../src/lib/water';
 
 describe('water level', () => {
   it('is unknown until Decaid reports', () => {
@@ -44,5 +44,35 @@ describe('refill level kept by the skin', () => {
     expect(refillToRestore(0, 5)).toBe(0);
     expect(refillToRestore(null, 5)).toBeNull();
     expect(refillToRestore(12, Number.NaN)).toBeNull();
+  });
+});
+
+describe('tank level in ml', () => {
+  it('follows the DE1 app table with its 5 mm sensor offset', () => {
+    expect(tankMl(0)).toBe(124);
+    expect(tankMl(10)).toBe(398);
+    expect(tankMl(10.5)).toBe(412);
+    expect(tankMl(62)).toBe(2058);
+    expect(tankMl(90)).toBe(2058);
+    expect(tankMl(-20)).toBe(0);
+    expect(tankMl(NaN)).toBe(0);
+  });
+  it('converts back to the nearest whole mm', () => {
+    expect(tankMm(398)).toBe(10);
+    expect(tankMm(405)).toBe(10);
+    expect(tankMm(420)).toBe(11);
+  });
+  it('steps the refill warning by at least one mm', () => {
+    expect(refillFromMl(tankMl(10) + 25, 10)).toBe(11);
+    expect(refillFromMl(tankMl(10) - 25, 10)).toBe(9);
+    expect(refillFromMl(tankMl(10), 10)).toBe(10);
+    expect(refillFromMl(1000, 10)).toBe(32);
+    expect(refillFromMl(5000, 10)).toBe(REFILL_MAX_MM);
+  });
+  it('shows mm rounded or ml', () => {
+    expect(waterText(10.4, 'mm')).toEqual({ value: 10, unit: 'mm' });
+    expect(waterText(10, 'ml')).toEqual({ value: 398, unit: 'ml' });
+    expect(parseWaterUnit('ml')).toBe('ml');
+    expect(parseWaterUnit('x')).toBe('mm');
   });
 });

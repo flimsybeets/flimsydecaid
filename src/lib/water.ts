@@ -2,7 +2,8 @@
 // { currentLevel, refillLevel } in millimetres of water height, and
 // POST /machine/waterLevels { refillLevel } sets the warning threshold
 // (truncated to an integer by Decaid). Decaid gives no tank height, so the
-// glyph scales against a nominal full tank; the number shown is always mm.
+// glyph scales against a nominal full tank. The number can be shown in mm or,
+// through the DE1 app's own tank table, in ml (`tankMl`).
 
 import type { WaterLevels } from '../api/types';
 
@@ -52,4 +53,63 @@ export function parseRefillLevel(raw: unknown): number | null {
 export function refillToRestore(saved: number | null, reported: number): number | null {
   if (saved === null || !Number.isFinite(reported)) return null;
   return Math.round(reported) === saved ? null : saved;
+}
+
+/** How the tank level is shown: height as the machine reports it, or the water that is in it. */
+export type WaterUnit = 'mm' | 'ml';
+export function parseWaterUnit(raw: unknown): WaterUnit {
+  return raw === 'ml' ? 'ml' : 'mm';
+}
+
+/**
+ * Millilitres in the DE1 tank at each whole millimetre of reported height
+ * plus the sensor offset (from Decent's CAD, as the DE1 app uses it:
+ * `water_tank_level_to_milliliters`, which adds `water_level_mm_correction`
+ * = 5 mm because the sensor sits a little above the water uptake). Decaid
+ * reports the raw height, so the offset is added here.
+ */
+const TANK_ML = [
+  0, 16, 43, 70, 97, 124, 151, 179, 206, 233, 261, 288, 316, 343, 371, 398, 426, 453, 481, 509,
+  537, 564, 592, 620, 648, 676, 704, 732, 760, 788, 816, 844, 872, 900, 929, 957, 985, 1013, 1042,
+  1070, 1104, 1138, 1172, 1207, 1242, 1277, 1312, 1347, 1382, 1417, 1453, 1488, 1523, 1559, 1594,
+  1630, 1665, 1701, 1736, 1772, 1808, 1843, 1879, 1915, 1951, 1986, 2022, 2058,
+];
+export const TANK_SENSOR_OFFSET_MM = 5;
+
+/** Reported height (mm) → water in the tank (ml), interpolated between table rows, whole ml. */
+export function tankMl(mm: number): number {
+  if (!Number.isFinite(mm)) return 0;
+  const x = Math.max(0, mm + TANK_SENSOR_OFFSET_MM);
+  const i = Math.floor(x);
+  const at = (n: number) => TANK_ML[Math.min(n, TANK_ML.length - 1)] ?? 0;
+  if (i >= TANK_ML.length - 1) return at(i);
+  return Math.round(at(i) + (at(i + 1) - at(i)) * (x - i));
+}
+
+/** Water (ml) → the nearest whole reported height (mm), e.g. for the refill warning. */
+export function tankMm(ml: number): number {
+  if (!Number.isFinite(ml)) return 0;
+  let best = 0;
+  for (let mm = 0; mm + TANK_SENSOR_OFFSET_MM < TANK_ML.length; mm++) {
+    if (Math.abs(tankMl(mm) - ml) < Math.abs(tankMl(best) - ml)) best = mm;
+  }
+  return best;
+}
+
+/**
+ * A refill warning typed or stepped in ml → whole mm. The nearest mm, except
+ * that a change that would round back to the current mm moves one mm the way
+ * it was meant, so the ml stepper's − and + never stick.
+ */
+export function refillFromMl(ml: number, currentMm: number): number {
+  const target = clampRefill(tankMm(ml));
+  const cur = clampRefill(currentMm);
+  if (target !== cur) return target;
+  const diff = ml - tankMl(cur);
+  return diff === 0 ? cur : clampRefill(cur + Math.sign(diff));
+}
+
+/** The level as shown: number and unit. */
+export function waterText(mm: number, unit: WaterUnit): { value: number; unit: WaterUnit } {
+  return unit === 'ml' ? { value: tankMl(mm), unit } : { value: Math.round(mm), unit };
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from '../state/app.svelte';
   import { heaterOn, steamReadiness } from '../lib/steam';
-  import { waterFill } from '../lib/water';
+  import { waterFill, waterText } from '../lib/water';
 
   let { onSteam, onHotWater, onFlush }: { onSteam: () => void; onHotWater: () => void; onFlush: () => void } = $props();
   const hot = $derived(app.workflow.hotWaterData);
@@ -45,7 +45,7 @@
         <i style="transform: scaleY({app.waterStatus === 'empty' ? 0 : waterFill(app.water?.currentLevel)})"></i>
       </span>
       <span class="amount">
-        {#if app.waterStatus === 'empty'}Refill{:else}{Number.isFinite(app.water?.currentLevel) ? Math.round(app.water!.currentLevel) : '–'}<small>mm</small>{/if}
+        {#if app.waterStatus === 'empty'}Refill{:else}{Number.isFinite(app.water?.currentLevel) ? waterText(app.water!.currentLevel, app.waterUnit).value : '–'}<small>{app.waterUnit}</small>{/if}
         <small class="word">{app.waterStatus === 'empty' ? 'water' : app.waterStatus === 'low' ? 'low' : 'water'}</small>
       </span>
     </div>

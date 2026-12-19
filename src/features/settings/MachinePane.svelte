@@ -5,7 +5,7 @@
   import Switch from './Switch.svelte';
   import SaveStatus from './SaveStatus.svelte';
   import { Saver } from './saving.svelte';
-  import { REFILL_MAX_MM, REFILL_MIN_MM } from '../../lib/water';
+  import { REFILL_MAX_MM, REFILL_MIN_MM, refillFromMl, tankMl, waterText } from '../../lib/water';
   import { machinePatch, parseMachineSettings, RANGES as R, type MachineSettings } from '../../lib/decaidSettings';
 
   // Machine settings need a connected machine. Flush, steam and hot water
@@ -25,21 +25,37 @@
     m = { ...m, [k]: v };
     mq.set({ [k]: v } as Partial<MachineSettings>);
   }
+
+  /** The warning is set in whole mm; a step in ml always moves at least one mm. */
+  function setRefillMl(ml: number) {
+    if (!app.water || !Number.isFinite(app.water.refillLevel)) return;
+    app.setWaterRefill(refillFromMl(ml, app.water.refillLevel));
+  }
 </script>
 
 <div class="pane-head"><SaveStatus {saver} /></div>
 
 <section class="card glass frost">
   <h2>Water tank</h2>
-  <p>The machine warns you to refill when the tank drops to this height.</p>
+  <p>The machine warns you to refill when the tank drops to this {app.waterUnit === 'ml' ? 'much water' : 'height'}.</p>
+  <Choice label="Show the water as" value={app.waterUnit}
+    options={[{ value: 'mm', label: 'Height (mm)' }, { value: 'ml', label: 'Amount (ml)' }]}
+    notes={{ mm: 'How high the water stands in the tank, as the machine measures it.', ml: 'Roughly how much water is in the tank, worked out from its height with Decent\'s tank shape.' }}
+    onchange={(v) => app.setWaterUnit(v === 'ml' ? 'ml' : 'mm')} />
   <div class="grid">
-    <Stepper label="Warn at" unit="mm" min={REFILL_MIN_MM} max={REFILL_MAX_MM} step={1}
-      bind:value={() => (app.water && Number.isFinite(app.water.refillLevel) ? app.water.refillLevel : undefined), (v) => { if (v !== undefined) app.setWaterRefill(v); }}
-      placeholder="…" disabled={!app.water || !Number.isFinite(app.water.refillLevel)} />
+    {#if app.waterUnit === 'ml'}
+      <Stepper label="Warn at" unit="ml" min={tankMl(REFILL_MIN_MM)} max={tankMl(REFILL_MAX_MM)} step={25}
+        bind:value={() => (app.water && Number.isFinite(app.water.refillLevel) ? tankMl(app.water.refillLevel) : undefined), (v) => { if (v !== undefined) setRefillMl(v); }}
+        placeholder="…" disabled={!app.water || !Number.isFinite(app.water.refillLevel)} />
+    {:else}
+      <Stepper label="Warn at" unit="mm" min={REFILL_MIN_MM} max={REFILL_MAX_MM} step={1}
+        bind:value={() => (app.water && Number.isFinite(app.water.refillLevel) ? app.water.refillLevel : undefined), (v) => { if (v !== undefined) app.setWaterRefill(v); }}
+        placeholder="…" disabled={!app.water || !Number.isFinite(app.water.refillLevel)} />
+    {/if}
     <Stepper label="Tank heater" hint="0 = off" unit="°C" min={R.tankTemp.min} max={R.tankTemp.max} step={R.tankTemp.step}
       bind:value={() => m?.tankTemp, (v) => { if (v !== undefined) setM('tankTemp', v); }} disabled={!m} />
   </div>
-  <p class="small">{app.water && Number.isFinite(app.water.currentLevel) ? `The tank is at ${Math.round(app.water.currentLevel)} mm now.` : 'Waiting for the machine.'} The tank heater keeps the water in the tank warm, so shots heat up faster.</p>
+  <p class="small">{app.water && Number.isFinite(app.water.currentLevel) ? `The tank is at ${waterText(app.water.currentLevel, app.waterUnit).value} ${app.waterUnit} now.` : 'Waiting for the machine.'} The tank heater keeps the water in the tank warm, so shots heat up faster.</p>
 </section>
 
 <section class="card glass frost">
