@@ -3,6 +3,7 @@
 
 import { parseTilePreview, type TilePreview } from './miniGraph';
 import { DEFAULT_TONE, parseTone } from './background';
+import { parseWaterUnit, type WaterUnit } from './water';
 
 export const THEME_KEY = 'theme';
 
@@ -26,9 +27,11 @@ export interface ThemeOptions {
   panelTint: PanelTint;
   /** Act as if the machine had no group head controller: Start buttons on the tablet even on a GHC machine. */
   noGhc: boolean;
+  /** Tank level in the bottom bar and the refill warning: mm of height or ml of water. */
+  waterUnit: WaterUnit;
 }
 
-export const DEFAULT_THEME: ThemeOptions = { art: null, clock: true, tilePreview: 'shot', bgTone: DEFAULT_TONE, panelTint: 'dark', noGhc: false };
+export const DEFAULT_THEME: ThemeOptions = { art: null, clock: true, tilePreview: 'shot', bgTone: DEFAULT_TONE, panelTint: 'dark', noGhc: false, waterUnit: 'mm' };
 
 /**
  * The screensaver art: `art` is an id, or null for none; older versions only
@@ -43,6 +46,6 @@ function parseArt(art: unknown, legacy: unknown): string | null {
 /** A stored value → options; a missing or odd value means the defaults (edition screensaver art off, clock on). */
 export function parseTheme(raw: unknown): ThemeOptions {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { ...DEFAULT_THEME };
-  const r = raw as { art?: unknown; halloween?: unknown; clock?: unknown; tilePreview?: unknown; bgTone?: unknown; panelTint?: unknown; noGhc?: unknown };
-  return { art: parseArt(r.art, r.halloween), clock: r.clock !== false, tilePreview: parseTilePreview(r.tilePreview), bgTone: parseTone(r.bgTone), panelTint: parsePanelTint(r.panelTint), noGhc: r.noGhc === true };
+  const r = raw as { art?: unknown; halloween?: unknown; clock?: unknown; tilePreview?: unknown; bgTone?: unknown; panelTint?: unknown; noGhc?: unknown; waterUnit?: unknown };
+  return { art: parseArt(r.art, r.halloween), clock: r.clock !== false, tilePreview: parseTilePreview(r.tilePreview), bgTone: parseTone(r.bgTone), panelTint: parsePanelTint(r.panelTint), noGhc: r.noGhc === true, waterUnit: parseWaterUnit(r.waterUnit) };
 }
