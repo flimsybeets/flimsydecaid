@@ -346,6 +346,8 @@ export function createMockGateway(): Gateway {
         pressSteam: () => { void this.requestState('steam'); },
         // Group-head brew button: a few seconds of preheat before the shot pours.
         // Scale drops off (as if switched off): the guide then offers Tap to connect.
+        // The DE1 forgets its refill warning on a restart: __flimsyMock.forgetRefill().
+        forgetRefill: () => { refillLevel = 5; subs?.onWater({ currentLevel: Math.round(waterLevel * 10) / 10, refillLevel }); },
         disconnectScale: () => { scaleConnected = false; subs?.onScale({ status: 'disconnected' }); subs?.onDevices(devices()); },
         pressBrew: () => { preheat = 5; mix -= 3; group -= 6; void this.requestState('espresso'); },
       };

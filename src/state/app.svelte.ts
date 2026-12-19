@@ -26,7 +26,7 @@ import { beanPhotoKey, photoKey, toJpegDataUrl, vividColourOfDataUrl } from '../
 import { COFFEE_COLOURS_KEY, parseBagColours, type BagColours } from '../lib/bagColour';
 import { parseTheme, THEME_KEY, type PanelTint } from '../lib/theme';
 import { clampDim, dimTarget, fitDataUrl, parseDim, SCREENSAVER_BRIGHTNESS, SCREENSAVER_DIM_KEY, SCREENSAVER_KEY } from '../lib/screensaver';
-import { clampRefill, waterState } from '../lib/water';
+import { clampRefill, parseRefillLevel, REFILL_LEVEL_KEY, refillToRestore, waterState } from '../lib/water';
 import { parseSettings, pluginState, VISUALIZER_ID, type PluginState, type VisualizerSettings } from '../lib/visualizer';
 import { saveProfile, type SaveResult } from '../lib/profileEdit';
 import { GUIDE_KEY, parseGuideSetup, type GuideSetup } from '../lib/guide';
@@ -169,16 +169,23 @@ class AppState {
         this.devices = d.devices;
         this.scanning = d.scanning;
         // Machine info (GHC) is read once at connect, so ask each time the machine connects.
-        if (!wasConnected && this.machineConnected) void this.loadMachineInfo();
+        if (!wasConnected && this.machineConnected) { void this.loadMachineInfo(); this.watchRefill(); }
         this.updateScaleHunt();
       },
       onWater: (w) => {
         // Keep the last known threshold if a frame lacks it, and skip identical frames.
         const next = { currentLevel: w.currentLevel, refillLevel: Number.isFinite(w.refillLevel) ? w.refillLevel : (this.water?.refillLevel ?? NaN) };
         if (this.water?.currentLevel !== next.currentLevel || this.water?.refillLevel !== next.refillLevel) this.water = next;
+        this.checkRefill();
       },
       onSocketStatus: (ch, s) => { this.sockets[ch] = s; },
     });
+    void gateway.storeGet(REFILL_LEVEL_KEY).catch(() => null).then((raw) => {
+      this.savedRefill = parseRefillLevel(raw);
+      this.savedRefillLoaded = true;
+      this.checkRefill();
+    });
+    this.watchRefill();
     void this.reload();
   }
 
@@ -216,7 +223,9 @@ class AppState {
   }
 
   private onMachine(f: MachineSnapshot): void {
+    const wasAsleep = this.asleep;
     this.machine = f;
+    if (wasAsleep && !this.asleep) this.watchRefill();
     this.updateScaleHunt();
     const wasActive = this.recorder.active;
     if (this.recorder.onMachine(f)) {
@@ -824,15 +833,45 @@ class AppState {
     }, 400);
   }
 
-  /** Move the refill warning (mm). Updates the display now, sends to Decaid 400 ms after the last change. */
+  /**
+   * Move the refill warning (mm). Updates the display now, sends to Decaid and
+   * keeps our own copy (KV refillLevel) 400 ms after the last change.
+   */
   setWaterRefill(mm: number): void {
     const level = clampRefill(mm);
     this.water = { currentLevel: this.water?.currentLevel ?? NaN, refillLevel: level };
     if (this.refillTimer) clearTimeout(this.refillTimer);
     this.refillTimer = setTimeout(() => {
       this.refillTimer = null;
+      this.savedRefill = level;
       void gateway.setWaterRefillLevel(level).catch(() => {});
+      void gateway.storeSet(REFILL_LEVEL_KEY, level).catch(() => {});
     }, 400);
+  }
+
+  // The DE1 falls back to its own refill warning (5 mm) when it restarts, and
+  // Decaid doesn't always put the saved one back. So for a minute after the
+  // skin starts, the machine connects or it wakes, a reported level that
+  // differs from the one chosen here is put back (at most every 5 s).
+  private savedRefill: number | null = null;
+  private savedRefillLoaded = false;
+  private refillWatchUntil = 0;
+  private refillSentAt = 0;
+
+  private watchRefill(): void {
+    this.refillWatchUntil = Date.now() + 60_000;
+    this.checkRefill();
+  }
+
+  private checkRefill(): void {
+    const now = Date.now();
+    if (!this.savedRefillLoaded || this.refillTimer || now > this.refillWatchUntil || now - this.refillSentAt < 5_000) return;
+    if (!this.mock && !this.machineConnected) return;
+    const level = refillToRestore(this.savedRefill, this.water?.refillLevel ?? NaN);
+    if (level === null) return;
+    this.refillSentAt = now;
+    this.water = { currentLevel: this.water?.currentLevel ?? NaN, refillLevel: level };
+    void gateway.setWaterRefillLevel(level).catch(() => {});
   }
 
   private async retuneDim(): Promise<void> {
