@@ -5,6 +5,7 @@
   import ShotChart from '../../components/ShotChart.svelte';
   import { samplesFromMeasurements } from '../../lib/shot';
   import { ratioText, shotStats, stopReasonText } from '../../lib/history';
+  import { formatDateTime } from '../../lib/dates';
   import { baseTemperature } from '../../lib/profiles';
   import type { DialIn } from '../../lib/dialIn';
 
@@ -36,7 +37,7 @@
   const stats = $derived(shotStats(samples));
   const out = $derived(shot?.annotations?.actualYield ?? samples.at(-1)?.weight ?? null);
   const temp = $derived(shot?.workflow?.profile ? baseTemperature(shot.workflow.profile) : null);
-  const when = $derived(shot ? new Date(shot.timestamp).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+  const when = $derived(shot ? formatDateTime(shot.timestamp, app.dateFormat) : '');
   function use() {
     const d: DialIn = {};
     if (ctx?.grinderSetting) d.grind = ctx.grinderSetting;

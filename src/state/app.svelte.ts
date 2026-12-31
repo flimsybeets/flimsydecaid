@@ -26,6 +26,7 @@ import { beanPhotoKey, photoKey, toJpegDataUrl, vividColourOfDataUrl } from '../
 import { COFFEE_COLOURS_KEY, parseBagColours, type BagColours } from '../lib/bagColour';
 import { parseTheme, THEME_KEY, type PanelTint } from '../lib/theme';
 import { clampDim, dimTarget, fitDataUrl, parseDim, SCREENSAVER_BRIGHTNESS, SCREENSAVER_DIM_KEY, SCREENSAVER_KEY } from '../lib/screensaver';
+import type { DateFormat } from '../lib/dates';
 import { clampRefill, parseRefillLevel, REFILL_LEVEL_KEY, refillToRestore, waterState, type WaterUnit } from '../lib/water';
 import { parseSettings, pluginState, VISUALIZER_ID, type PluginState, type VisualizerSettings } from '../lib/visualizer';
 import { saveProfile, type SaveResult } from '../lib/profileEdit';
@@ -98,6 +99,8 @@ class AppState {
   ghc = $derived(this.machineGhc && !this.imitateNoGhc);
   /** Settings → Machine: tank level in mm or ml (theme.waterUnit). */
   waterUnit = $state<WaterUnit>('mm');
+  /** Settings → Look: the order dates are written in (theme.dateFormat). */
+  dateFormat = $state<DateFormat>('dmy');
 
   /** Screensaver photo (JPEG data URL), or null when none is chosen. */
   screensaverImage = $state<string | null>(null);
@@ -760,10 +763,16 @@ class AppState {
     this.panelTint = theme.panelTint;
     this.imitateNoGhc = theme.noGhc;
     this.waterUnit = theme.waterUnit;
+    this.dateFormat = theme.dateFormat;
   }
 
   async setImitateNoGhc(on: boolean): Promise<void> {
     this.imitateNoGhc = on;
+    await this.saveTheme();
+  }
+
+  async setDateFormat(format: DateFormat): Promise<void> {
+    this.dateFormat = format;
     await this.saveTheme();
   }
 
@@ -821,7 +830,7 @@ class AppState {
   }
 
   private saveTheme(): Promise<void> {
-    return gateway.storeSet(THEME_KEY, { art: this.screensaverArt, halloween: this.screensaverArt === 'halloween', clock: this.screensaverClock, tilePreview: this.tilePreview, bgTone: this.bgTone, panelTint: this.panelTint, noGhc: this.imitateNoGhc, waterUnit: this.waterUnit }).catch(() => {});
+    return gateway.storeSet(THEME_KEY, { art: this.screensaverArt, halloween: this.screensaverArt === 'halloween', clock: this.screensaverClock, tilePreview: this.tilePreview, bgTone: this.bgTone, panelTint: this.panelTint, noGhc: this.imitateNoGhc, waterUnit: this.waterUnit, dateFormat: this.dateFormat }).catch(() => {});
   }
 
   private dimSaveTimer: ReturnType<typeof setTimeout> | null = null;

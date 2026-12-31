@@ -3,7 +3,9 @@
   import { app } from '../../state/app.svelte';
   import Modal from '../../components/Modal.svelte';
   import Stepper from '../../components/Stepper.svelte';
+  import DateField from '../../components/DateField.svelte';
   import PhotoCrop from '../../components/PhotoCrop.svelte';
+  import { dateInputValue, formatDate, fromDateInput } from '../../lib/dates';
   import { frameBlob, openFrontCamera, stopStream } from '../../lib/photo';
   import { pastCoffees, searchCoffees, type PastCoffee } from '../../lib/pastCoffees';
   import { roasterSuggestions } from '../../lib/roasters';
@@ -56,10 +58,8 @@
 
   function latestText(c: PastCoffee): string {
     if (!c.latest) return 'No bags yet';
-    const d = c.latest.roastDate;
-    const when = d
-      ? `Last roasted ${new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })}`
-      : 'Roast date not set';
+    const d = formatDate(c.latest.roastDate, app.dateFormat);
+    const when = d ? `Last roasted ${d}` : 'Roast date not set';
     return c.latest.archived ? when : `${when} · open`;
   }
 
@@ -72,7 +72,7 @@
     nameInput?.focus();
   }
   let name = $state('');
-  let roastDate = $state(new Date().toISOString().slice(0, 10));
+  let roastDate = $state(dateInputValue(new Date()));
   let weight = $state<number | undefined>(250);
 
   // Photo
@@ -140,7 +140,7 @@
       const bag = await app.addBag(
         beanId === 'new' ? { roaster: roaster.trim(), name: name.trim() } : beanId,
         {
-          roastDate: roastDate ? new Date(`${roastDate}T12:00:00`).toISOString() : null,
+          roastDate: fromDateInput(roastDate)?.toISOString() ?? null,
           weight: weight ?? null,
           openDate: new Date().toISOString(),
         },
@@ -264,7 +264,7 @@
     {/if}
 
     <div class="two">
-      <label><span>Roast date</span><input type="date" bind:value={roastDate} /></label>
+      <DateField label="Roast date" bind:value={roastDate} />
       <Stepper label="Bag weight" bind:value={weight} min={50} max={5000} step={50} unit="g" />
     </div>
 
