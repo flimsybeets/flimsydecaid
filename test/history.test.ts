@@ -48,6 +48,9 @@ describe('history display', () => {
     expect(dayLabel(new Date(2026, 9, 25, 7, 0).toISOString(), now)).toBe('Today');
     expect(dayLabel(new Date(2026, 9, 24, 23, 30).toISOString(), now)).toBe('Yesterday');
     expect(dayLabel('not a date', now)).toBe('Unknown date');
+    const old = new Date(2026, 9, 3, 8, 0).toISOString();
+    expect(dayLabel(old, now)).toBe('03/10/2026');
+    expect(dayLabel(old, now, 'mdy')).toBe('10/03/2026');
   });
 
   it('groups consecutive shots by day', () => {

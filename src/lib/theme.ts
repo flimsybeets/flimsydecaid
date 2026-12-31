@@ -3,6 +3,7 @@
 
 import { parseTilePreview, type TilePreview } from './miniGraph';
 import { DEFAULT_TONE, parseTone } from './background';
+import { parseDateFormat, type DateFormat } from './dates';
 import { parseWaterUnit, type WaterUnit } from './water';
 
 export const THEME_KEY = 'theme';
@@ -29,9 +30,11 @@ export interface ThemeOptions {
   noGhc: boolean;
   /** Tank level in the bottom bar and the refill warning: mm of height or ml of water. */
   waterUnit: WaterUnit;
+  /** The order dates are written in, everywhere. */
+  dateFormat: DateFormat;
 }
 
-export const DEFAULT_THEME: ThemeOptions = { art: null, clock: true, tilePreview: 'shot', bgTone: DEFAULT_TONE, panelTint: 'dark', noGhc: false, waterUnit: 'mm' };
+export const DEFAULT_THEME: ThemeOptions = { art: null, clock: true, tilePreview: 'shot', bgTone: DEFAULT_TONE, panelTint: 'dark', noGhc: false, waterUnit: 'mm', dateFormat: 'dmy' };
 
 /**
  * The screensaver art: `art` is an id, or null for none; older versions only
@@ -46,6 +49,6 @@ function parseArt(art: unknown, legacy: unknown): string | null {
 /** A stored value → options; a missing or odd value means the defaults (edition screensaver art off, clock on). */
 export function parseTheme(raw: unknown): ThemeOptions {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { ...DEFAULT_THEME };
-  const r = raw as { art?: unknown; halloween?: unknown; clock?: unknown; tilePreview?: unknown; bgTone?: unknown; panelTint?: unknown; noGhc?: unknown; waterUnit?: unknown };
-  return { art: parseArt(r.art, r.halloween), clock: r.clock !== false, tilePreview: parseTilePreview(r.tilePreview), bgTone: parseTone(r.bgTone), panelTint: parsePanelTint(r.panelTint), noGhc: r.noGhc === true, waterUnit: parseWaterUnit(r.waterUnit) };
+  const r = raw as { art?: unknown; halloween?: unknown; clock?: unknown; tilePreview?: unknown; bgTone?: unknown; panelTint?: unknown; noGhc?: unknown; waterUnit?: unknown; dateFormat?: unknown };
+  return { art: parseArt(r.art, r.halloween), clock: r.clock !== false, tilePreview: parseTilePreview(r.tilePreview), bgTone: parseTone(r.bgTone), panelTint: parsePanelTint(r.panelTint), noGhc: r.noGhc === true, waterUnit: parseWaterUnit(r.waterUnit), dateFormat: parseDateFormat(r.dateFormat) };
 }

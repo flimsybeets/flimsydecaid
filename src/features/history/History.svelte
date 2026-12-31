@@ -7,6 +7,7 @@
   import BrewPanel from '../home/BrewPanel.svelte';
   import { planBrewAgain, type BrewAgainPlan } from '../../lib/brewAgain';
   import { givebackFor } from '../../lib/bagWeight';
+  import { formatDate, formatDateTime } from '../../lib/dates';
   import { groupByDay, ratioText, shotStats, stopReasonText } from '../../lib/history';
   import { samplesFromMeasurements } from '../../lib/shot';
   import { visualizerIdOf, visualizerUrl } from '../../lib/visualizer';
@@ -75,7 +76,7 @@
   );
 
   const beanName = (beanId: string) => app.beans.find((b) => b.id === beanId)?.name ?? 'Unknown coffee';
-  const fmtDay = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null);
+  const fmtDay = (iso?: string | null) => formatDate(iso, app.dateFormat);
   const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
   function bagLabel(shot: ShotSummary): string {
@@ -136,7 +137,7 @@
     );
   });
 
-  const groups = $derived(groupByDay(shots));
+  const groups = $derived(groupByDay(shots, new Date(), app.dateFormat));
   const selected = $derived(shots.find((s) => s.id === selectedId) ?? null);
 
   // Brew this again: the same BrewPanel as the Profiles tab, started with the shot's bag and numbers.
@@ -222,7 +223,7 @@
           <p>
             {[ctx?.coffeeRoaster, bagLabel(selected)].filter(Boolean).join(' ')}{bagRoast(selected) ? `, ${bagRoast(selected)}` : ''}
           </p>
-          <p class="when">{new Date(selected.timestamp).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}{stopReasonText(selected.stopReason) ? ` · ${stopReasonText(selected.stopReason)}` : ''}</p>
+          <p class="when">{formatDateTime(selected.timestamp, app.dateFormat)}{stopReasonText(selected.stopReason) ? ` · ${stopReasonText(selected.stopReason)}` : ''}</p>
         </div>
         <div class="shot-actions">
           <button class="glass solid" disabled={!again?.profileRoot} title={again?.profileRoot ? undefined : 'That profile is gone'} onclick={() => { if (again?.profileRoot) brewing = { root: again.profileRoot, plan: again }; }}>Brew this again</button>

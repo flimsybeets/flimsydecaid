@@ -3,6 +3,7 @@
   import AddBag from './AddBag.svelte';
   import CoffeeDialog from './CoffeeDialog.svelte';
   import BagDialog from './BagDialog.svelte';
+  import { formatDate } from '../../lib/dates';
   import type { Bean, BeanBatch } from '../../api/types';
 
   let adding = $state(false);
@@ -43,7 +44,7 @@
     app.tab = 'history';
   }
 
-  const fmtDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null);
+  const fmtDate = (iso?: string | null) => formatDate(iso, app.dateFormat);
 
 </script>
 

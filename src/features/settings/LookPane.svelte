@@ -4,6 +4,7 @@
   import Segmented from '../../components/Segmented.svelte';
   import Choice from './Choice.svelte';
   import { EDITION } from '../../edition';
+  import { DATE_FORMATS, formatDate } from '../../lib/dates';
   import type { PanelTint } from '../../lib/theme';
   import type { TilePreview } from '../../lib/miniGraph';
 
@@ -72,6 +73,15 @@
     <span class="label">Graph on each profile tile</span>
     <Segmented label="Graph on each profile tile" value={app.tilePreview} options={PREVIEWS} onchange={(v) => app.setTilePreview(v)} />
     <p class="small">The same switch sits above the profiles in each category on Home.</p>
+  </div>
+</section>
+
+<section class="card glass frost">
+  <h2>Dates</h2>
+  <div class="field">
+    <span class="label">Show dates as</span>
+    <Segmented label="Show dates as" value={app.dateFormat} options={DATE_FORMATS} onchange={(v) => app.setDateFormat(v)} />
+    <p class="small">Today is {formatDate(new Date(), app.dateFormat)}. Used for roast dates, shots and saved steps.</p>
   </div>
 </section>
 

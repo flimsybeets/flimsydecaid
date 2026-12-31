@@ -2,6 +2,8 @@
   import { app } from '../../state/app.svelte';
   import type { BeanBatch } from '../../api/types';
   import Modal from '../../components/Modal.svelte';
+  import DateField from '../../components/DateField.svelte';
+  import { dateInputValue, fromDateInput } from '../../lib/dates';
   import Stepper from '../../components/Stepper.svelte';
   import ConfirmDialog from '../../components/ConfirmDialog.svelte';
 
@@ -11,14 +13,8 @@
 
   let { bag, onClose }: { bag: BeanBatch; onClose: () => void } = $props();
 
-  // The local calendar day (a UTC slice would show the day before or after east/west of UTC).
-  function dateInput(iso?: string | null): string {
-    const d = iso ? new Date(iso) : null;
-    if (!d || Number.isNaN(d.getTime())) return '';
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
   // svelte-ignore state_referenced_locally
-  let roastDate = $state(dateInput(bag.roastDate));
+  let roastDate = $state(dateInputValue(bag.roastDate));
   // svelte-ignore state_referenced_locally
   let weight = $state<number | undefined>(bag.weight ?? undefined);
   // svelte-ignore state_referenced_locally
@@ -43,9 +39,8 @@
     saving = true;
     error = null;
     try {
-      // Noon local time, so the date doesn't slip a day in either direction.
-      const roast = roastDate ? new Date(`${roastDate}T12:00:00`).toISOString() : null;
-      const changedRoast = dateInput(bag.roastDate) !== roastDate;
+      const roast = fromDateInput(roastDate)?.toISOString() ?? null;
+      const changedRoast = dateInputValue(bag.roastDate) !== roastDate;
       await app.updateBag(bag.id, {
         ...(changedRoast ? { roastDate: roast } : {}),
         weight: weight ?? null,
@@ -66,7 +61,7 @@
 
 <Modal title="Edit bag{bean ? ` · ${bean.name}` : ''}" {onClose}>
   <div class="two">
-    <label><span>Roast date</span><input class="well" type="date" bind:value={roastDate} /></label>
+    <DateField label="Roast date" bind:value={roastDate} />
     <label class="check"><input type="checkbox" bind:checked={frozen} /> Frozen</label>
   </div>
   <div class="two">
@@ -101,7 +96,6 @@
 
 <style>
   label { display: grid; gap: 4px; color: var(--paper-dim); font-size: var(--t-sm); }
-  input[type=date] { min-height: var(--touch); padding: 0 12px; border-radius: var(--radius-control); border: 1px solid rgb(255 255 255 / 0.08); color: var(--paper); font-size: var(--t-md); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
   .check { display: flex; align-items: center; gap: 8px; min-height: var(--touch); }
   .check input { width: 20px; height: 20px; accent-color: var(--paper); }

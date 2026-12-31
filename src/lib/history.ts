@@ -1,5 +1,6 @@
 import type { ShotSummary } from '../api/types';
 import type { ShotSample } from './shot';
+import { formatDate, type DateFormat } from './dates';
 
 /** "1:2.0", or null when either side is missing. */
 export function ratioText(dose: number | null | undefined, out: number | null | undefined): string | null {
@@ -14,23 +15,21 @@ function startOfDay(d: Date): number {
 }
 
 /** "Today", "Yesterday", a weekday for the last week, otherwise a date. Local time. */
-export function dayLabel(iso: string, now = new Date()): string {
+export function dayLabel(iso: string, now = new Date(), format: DateFormat = 'dmy'): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return 'Unknown date';
   const days = Math.round((startOfDay(now) - startOfDay(d)) / DAY_MS);
   if (days === 0) return 'Today';
   if (days === 1) return 'Yesterday';
   if (days > 1 && days < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
-  return d.toLocaleDateString(undefined, {
-    day: 'numeric', month: 'short', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
-  });
+  return formatDate(d, format) ?? 'Unknown date';
 }
 
 /** Consecutive shots grouped under their day label. Expects newest first. */
-export function groupByDay<T extends Pick<ShotSummary, 'timestamp'>>(shots: readonly T[], now = new Date()): { label: string; shots: T[] }[] {
+export function groupByDay<T extends Pick<ShotSummary, 'timestamp'>>(shots: readonly T[], now = new Date(), format: DateFormat = 'dmy'): { label: string; shots: T[] }[] {
   const groups: { label: string; shots: T[] }[] = [];
   for (const shot of shots) {
-    const label = dayLabel(shot.timestamp, now);
+    const label = dayLabel(shot.timestamp, now, format);
     const last = groups.at(-1);
     if (last?.label === label) last.shots.push(shot);
     else groups.push({ label, shots: [shot] });

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { flushSync, tick, untrack } from 'svelte';
+  import { formatDate } from '../../lib/dates';
   import { app } from '../../state/app.svelte';
   import { EDITION } from '../../edition';
   import ConfirmDialog from '../../components/ConfirmDialog.svelte';
@@ -175,7 +176,7 @@
     selectedId = null;
     panel = null;
   }
-  const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const when = (iso: string) => formatDate(iso, app.dateFormat);
 
   // ---- Close / save ---------------------------------------------------------------
   function close() {
